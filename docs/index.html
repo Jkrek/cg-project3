@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graphics-BLINK: documentation — Jared Krekeler</title>
+  <meta name="description" content="Project 3 for Computer Graphics I: a WebGL2 festival of light, color and texture for a 3D model, with Blinn/Phong lighting, six custom fragment-shader effects and a music-driven light show.">
+  <style>
+    :root { --bg:#0d0d14; --card:#15151f; --line:#2a2a3a; --text:#e9e9f2; --muted:#a0a0b6; --pink:#ff2d95; --cyan:#19e6ff; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color:var(--cyan); }
+    header.hero { padding:48px 20px 32px; text-align:center; background:linear-gradient(135deg,#240b3d,#0a2c3d); border-bottom:1px solid var(--line); }
+    header.hero h1 { margin:0; font-size:clamp(30px,6vw,52px); letter-spacing:.01em;
+      background:linear-gradient(90deg,var(--pink),var(--cyan)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .tag { margin:6px 0 0; font-size:clamp(16px,2.6vw,22px); color:var(--muted); }
+    .meta { margin:14px 0 22px; color:var(--muted); font-size:15px; }
+    .buttons { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .btn { display:inline-block; padding:10px 18px; border-radius:8px; border:1px solid var(--cyan); text-decoration:none; font-weight:600; }
+    .btn.primary { background:var(--pink); border-color:var(--pink); color:#fff; }
+    nav.toc { position:sticky; top:0; z-index:5; display:flex; gap:4px 16px; justify-content:center; flex-wrap:wrap; padding:10px 14px;
+      background:rgba(13,13,20,.94); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); font-size:14px; }
+    nav.toc a { text-decoration:none; color:var(--muted); }
+    nav.toc a:hover { color:var(--cyan); }
+    main { max-width:1000px; margin:0 auto; padding:10px 20px 60px; }
+    section { padding-top:34px; }
+    h2 { margin:0 0 10px; font-size:28px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+    h3 { margin:26px 0 6px; font-size:20px; color:var(--cyan); }
+    p { margin:10px 0; }
+    code { background:#1f1f2e; padding:1px 6px; border-radius:4px; font-size:.9em; }
+    pre { background:#10101a; border:1px solid var(--line); border-radius:8px; padding:12px 14px; overflow-x:auto; font-size:13.5px; line-height:1.5; }
+    pre code { background:none; padding:0; }
+    figure { margin:16px 0; }
+    figure img { width:100%; height:auto; display:block; border-radius:8px; border:1px solid var(--line); background:#000; }
+    figcaption { margin-top:6px; font-size:14px; color:var(--muted); }
+    .grid { display:grid; gap:14px; }
+    .g2 { grid-template-columns:repeat(2,1fr); }
+    .g3 { grid-template-columns:repeat(3,1fr); }
+    .g4 { grid-template-columns:repeat(4,1fr); }
+    .grid figure { margin:0; }
+    @media (max-width:760px){ .g2,.g3,.g4 { grid-template-columns:1fr 1fr; } }
+    @media (max-width:480px){ .g2,.g3,.g4 { grid-template-columns:1fr; } }
+    table { width:100%; border-collapse:collapse; margin:14px 0; font-size:15px; }
+    th,td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-weight:600; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:4px 18px 12px; margin:16px 0; }
+    .eq { text-align:center; font-family:ui-monospace,Menlo,Consolas,monospace; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; overflow-x:auto; }
+    .video-slot { border:2px dashed var(--pink); border-radius:10px; padding:26px; text-align:center; color:var(--muted); }
+    kbd { background:#2a2a3a; border-radius:4px; padding:1px 6px; }
+    svg { max-width:100%; height:auto; }
+    footer { border-top:1px solid var(--line); padding:20px; text-align:center; color:var(--muted); font-size:14px; }
+  </style>
+</head>
+<body>
+<header class="hero">
+  <h1>Project 3: Graphics-BLINK</h1>
+  <p class="tag">A Computer Graphics festival of light and art</p>
+  <p class="meta">Jared Krekeler · Computer Graphics I (CS5160) · University of Cincinnati · Fall 2026</p>
+  <div class="buttons">
+    <a class="btn primary" href="../index.html" id="live-link">Launch the app</a>
+    <a class="btn" href="https://github.com/Jkrek/cg-project3" id="code-link">Source code on GitHub</a>
+    <a class="btn" href="#video">Demo video</a>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#overview">Overview</a><a href="#design">Design</a><a href="#features">Features &amp; controls</a>
+  <a href="#effects">Level 3 effects</a><a href="#party">Level 4 party</a><a href="#implementation">How it works</a>
+  <a href="#future">Future work</a><a href="#video">Demo video</a><a href="#credits">Credits</a>
+</nav>
+
+<main>
+<section id="overview">
+  <h2>Overview</h2>
+  <p>Graphics-BLINK turns a 3D model into a stage. It is a WebGL2 application, written from the course starter code, where every pixel is colored by shader programs I wrote: realistic Blinn/Phong lighting, six unusual "weird" fragment shaders, and a timed, interactive light show set to music. The inspiration is the BLINK festival in Cincinnati, where buildings become canvases for light.</p>
+  <p>The application has four tabs, one per level of the assignment. Spot the cow and the Utah teapot are the two models.</p>
+  <div class="grid g4">
+    <figure><img src="img/scene-1.jpg" alt="Spot lit by three orbiting colored lights" loading="lazy"><figcaption>Overture</figcaption></figure>
+    <figure><img src="img/scene-2.jpg" alt="Spot drawn as a neon wireframe" loading="lazy"><figcaption>Neon grid</figcaption></figure>
+    <figure><img src="img/scene-5.jpg" alt="Spot lit by two colored lights on different halves" loading="lazy"><figcaption>Split-light duel</figcaption></figure>
+    <figure><img src="img/scene-7.jpg" alt="Spot glowing in a dark room under a sweeping spotlight" loading="lazy"><figcaption>Void bloom</figcaption></figure>
+  </div>
+</section>
+
+<section id="design">
+  <h2>Design</h2>
+  <h3>The experience I wanted</h3>
+  <p>I wanted the model to feel like a performer. In the calm levels you can walk up to it and understand how light works: switch a light on, make the surface shinier, blend a texture. Then the experience gets stranger. The same shader that draws a lit cow can instead draw its triangles as glowing neon, turn its shadows into a color of your choice, or light each half of its body from a different side. Finally, everything goes on a beat: lights circle the model, colors change every beat, and the viewer steers one light with the mouse.</p>
+  <h3>Plan</h3>
+  <ol>
+    <li><b>Level 1:</b> a Blinn/Phong light and material model in the fragment shader (ambient, directional, point, spot).</li>
+    <li><b>Level 2:</b> a control panel for every light, material and texture setting.</li>
+    <li><b>Level 3:</b> a menu of effects, each its own fragment shader, using barycentric coordinates and a per-vertex attribute to make things look unusual.</li>
+    <li><b>Level 4:</b> a beat clock that rewrites the lights, textures and effect parameters over time, plus mouse and keyboard interaction, plus music.</li>
+  </ol>
+  <figure>
+    <svg viewBox="0 0 900 420" role="img" aria-label="Sketch of the planned layout: a large canvas with the model on the left, a tabbed control panel on the right, and a timeline of eight scenes along the bottom of the canvas.">
+      <rect width="900" height="400" fill="#10101a" rx="10"/>
+      <g fill="none" stroke="#a0a0b6" stroke-width="2" stroke-dasharray="7 5">
+        <rect x="20" y="20" width="600" height="300" rx="6"/>
+        <rect x="640" y="20" width="240" height="300" rx="6"/>
+        <rect x="20" y="336" width="860" height="48" rx="6"/>
+      </g>
+      <text x="36" y="46" fill="#a0a0b6" font-size="14" font-family="system-ui">Header: title, name, how to use</text>
+      <!-- cow silhouette -->
+      <g fill="#2a2a3a" stroke="#19e6ff" stroke-width="2">
+        <ellipse cx="300" cy="200" rx="95" ry="58"/><circle cx="215" cy="160" r="38"/>
+        <rect x="235" y="238" width="22" height="48"/><rect x="335" y="238" width="22" height="48"/>
+      </g>
+      <!-- lights -->
+      <g stroke-width="2">
+        <circle cx="110" cy="90" r="16" fill="#ff2d95" stroke="#ff2d95" fill-opacity=".35"/>
+        <circle cx="500" cy="80" r="16" fill="#19e6ff" stroke="#19e6ff" fill-opacity=".35"/>
+        <circle cx="540" cy="260" r="16" fill="#ffd21a" stroke="#ffd21a" fill-opacity=".35"/>
+      </g>
+      <g stroke="#ff2d95" stroke-dasharray="3 5"><line x1="124" y1="100" x2="205" y2="150"/></g>
+      <g stroke="#19e6ff" stroke-dasharray="3 5"><line x1="488" y1="92" x2="380" y2="165"/></g>
+      <g stroke="#ffd21a" stroke-dasharray="3 5"><line x1="526" y1="256" x2="390" y2="215"/></g>
+      <text x="36" y="305" fill="#a0a0b6" font-size="13" font-family="system-ui">canvas: drag to orbit · mouse steers a light · click flashes</text>
+      <!-- panel -->
+      <g fill="#2a2a3a" stroke="#a0a0b6">
+        <rect x="652" y="32" width="52" height="22" rx="3"/><rect x="708" y="32" width="52" height="22" rx="3"/>
+        <rect x="764" y="32" width="52" height="22" rx="3"/><rect x="820" y="32" width="52" height="22" rx="3"/>
+      </g>
+      <g fill="#a0a0b6" font-size="11" font-family="system-ui"><text x="663" y="48">L1</text><text x="719" y="48">L2</text><text x="775" y="48">L3</text><text x="831" y="48">L4</text></g>
+      <g stroke="#ff2d95" stroke-width="3" stroke-linecap="round">
+        <line x1="660" y1="90" x2="840" y2="90"/><line x1="660" y1="124" x2="800" y2="124"/><line x1="660" y1="158" x2="850" y2="158"/>
+        <line x1="660" y1="192" x2="780" y2="192"/><line x1="660" y1="226" x2="830" y2="226"/>
+      </g>
+      <g fill="#ff2d95"><circle cx="760" cy="90" r="6"/><circle cx="720" cy="124" r="6"/><circle cx="810" cy="158" r="6"/><circle cx="715" cy="192" r="6"/><circle cx="770" cy="226" r="6"/></g>
+      <text x="660" y="262" fill="#a0a0b6" font-size="12" font-family="system-ui">sliders · colors · effect menu</text>
+      <!-- timeline -->
+      <g fill="#2a2a3a" stroke="#a0a0b6">
+        <rect x="30" y="346" width="96" height="28" rx="3"/><rect x="132" y="346" width="96" height="28" rx="3"/><rect x="234" y="346" width="96" height="28" rx="3"/>
+        <rect x="336" y="346" width="96" height="28" rx="3"/><rect x="438" y="346" width="96" height="28" rx="3"/><rect x="540" y="346" width="96" height="28" rx="3"/>
+        <rect x="642" y="346" width="96" height="28" rx="3"/><rect x="744" y="346" width="126" height="28" rx="3" stroke="#ff2d95"/>
+      </g>
+      <text x="30" y="406" fill="#a0a0b6" font-size="12" font-family="system-ui">Level 4 timeline: 8 scenes × 16 beats, one new look per scene, ending in a random-effect finale</text>
+    </svg>
+    <figcaption>Design sketch: the model on a big canvas, a tabbed panel for the four levels, and the Level 4 show as a timeline of eight scenes.</figcaption>
+  </figure>
+</section>
+
+<section id="features">
+  <h2>Features and controls</h2>
+  <p><b>Camera:</b> drag to orbit · <kbd>Shift</kbd>-drag or right-drag to pan · mouse wheel to zoom · <kbd>R</kbd> or <i>Reset view</i> to go back. The model menu switches between Spot and the teapot on every tab.</p>
+
+  <h3>Level 1 · Light, texture and material</h3>
+  <p>The fragment shader computes ambient, diffuse and specular light for each pixel from a directional light, up to three point lights and a spotlight. The tab lets you turn the sun, the warm point light and the spotlight on and off, make the point light circle the model, change the shininess, and choose between the Blinn and Phong specular models. The texture can be swapped for any built-in one, or for an image you upload.</p>
+  <div class="grid g3">
+    <figure><img src="img/l1-dir.jpg" alt="Spot lit only by a directional light" loading="lazy"><figcaption>Directional light only</figcaption></figure>
+    <figure><img src="img/l1-point.jpg" alt="Spot lit only by a warm point light" loading="lazy"><figcaption>Point light only</figcaption></figure>
+    <figure><img src="img/l1-spot.jpg" alt="Spot lit only by a spotlight cone" loading="lazy"><figcaption>Spotlight only</figcaption></figure>
+  </div>
+  <div class="grid g2">
+    <figure><img src="img/l1-blinn.jpg" alt="Spot with a Blinn specular highlight" loading="lazy"><figcaption>Blinn highlight (half vector)</figcaption></figure>
+    <figure><img src="img/l1-phong.jpg" alt="Spot with a Phong specular highlight" loading="lazy"><figcaption>Phong highlight (reflection vector)</figcaption></figure>
+  </div>
+  <figure><img src="img/ui-level1.jpg" alt="The Level 1 tab of the application" loading="lazy"><figcaption>The Level 1 tab.</figcaption></figure>
+
+  <h3>Level 2 · Controls for light, material and texture</h3>
+  <p>Every value is a slider, color picker or checkbox: light colors, intensities and positions (x, y, z), the spotlight cone and its soft edge, distance falloff, how matte or shiny the material is, the highlight color, and the ambient light. Two textures (A and B) can be chosen from the model's own texture, bricks, or five procedural textures (checkerboard, stripes, plasma, polka dots, neon grid), blended with a slider, tinted, repeated, or replaced by an uploaded image.</p>
+  <div class="grid g2">
+    <figure><img src="img/ui-level2.jpg" alt="The Level 2 tab with every light enabled and two textures blended" loading="lazy"><figcaption>The Level 2 tab: all lights on, texture A (the cow) blended with texture B (rainbow stripes).</figcaption></figure>
+    <figure><img src="img/l2-blend.jpg" alt="Spot with its own texture blended with a rainbow stripe texture and colored lights" loading="lazy"><figcaption>Three colored point lights, a spotlight and a 35% texture blend.</figcaption></figure>
+  </div>
+
+  <h3>Level 3 · Make it interesting</h3>
+  <p>The effects menu swaps the whole fragment shader. Each effect has its own sliders; see the next section for what each one does and how it works. The lights from the lower tabs still apply, so the effects react to light.</p>
+  <figure><img src="img/ui-level3.jpg" alt="The Level 3 tab with the split lights effect selected" loading="lazy"><figcaption>The Level 3 tab with the split-lights effect and its parameters.</figcaption></figure>
+
+  <h3>Level 4 · The light party</h3>
+  <p>Press <i>Start with music</i> and the show runs. <b>Mouse move:</b> a rainbow light follows the pointer. <b>Click:</b> a flash of white light and a jump around the color wheel. <b>Keys:</b> <kbd>1</kbd>–<kbd>8</kbd> jump to a scene, <kbd>N</kbd> next scene, <kbd>A</kbd> automatic scene changes on/off, <kbd>Space</kbd> music on/off. A heads-up display in the corner shows the scene name and the beat.</p>
+  <figure><img src="img/ui-level4.jpg" alt="The Level 4 tab showing the toon disco scene and the beat display" loading="lazy"><figcaption>The Level 4 tab: scene list, show controls, and the beat display on the canvas.</figcaption></figure>
+</section>
+
+<section id="effects">
+  <h2>Level 3 effects</h2>
+  <p>All six effects share one vertex shader and one block of lighting code (<code>common.glsl</code>). Each has its own fragment shader file, compiled once at startup; choosing an effect calls <code>gl.useProgram()</code> and uploads that effect's uniforms.</p>
+  <table>
+    <thead><tr><th>Effect</th><th>Idea</th><th>Parameters</th></tr></thead>
+    <tbody>
+      <tr><td><b>Neon wireframe</b></td><td>The smallest barycentric weight is the distance to the nearest triangle edge, so edges can be drawn by the fragment shader. <code>fwidth()</code> keeps the lines a constant number of pixels wide.</td><td>edge color, width, glow, surface fill, pulse speed</td></tr>
+      <tr><td><b>Nearest-vertex mosaic</b></td><td>Each fragment takes the color of the triangle corner with the largest barycentric weight. Each vertex's color comes from its index number.</td><td>hue shift, saturation, texture blend, lighting amount</td></tr>
+      <tr><td><b>Black becomes color</b></td><td>The surface is lit, then any pixel that came out nearly black (shadows, dark texture spots) is replaced by a color the user picks, which can cycle through hues.</td><td>replacement color, darkness threshold, soft edge, hue cycling</td></tr>
+      <tr><td><b>Barycentric zones</b></td><td>The edge, middle and corner ranges of each triangle's weights get different colors.</td><td>three zone colors, zone sizes, strength</td></tr>
+      <tr><td><b>Split lights</b></td><td>A per-vertex flag attribute divides the model in two. Group 0 is lit only by light A and group 1 only by light B, each with its own color and direction.</td><td>two colors, two directions, height, softness, spin, how the flag is assigned (height, angle, vertex index), number of stripes</td></tr>
+      <tr><td><b>Toon shading</b></td><td>Brightness is rounded into a few flat bands with <code>floor()</code>, and a rim light is added where the surface turns away from the camera.</td><td>number of bands, rim strength, rim color</td></tr>
+    </tbody>
+  </table>
+  <div class="grid g3">
+    <figure><img src="img/fx-wire.jpg" alt="Spot as a neon cyan wireframe" loading="lazy"><figcaption>Neon wireframe</figcaption></figure>
+    <figure><img src="img/fx-nearest.jpg" alt="Spot as a mosaic of flat colored patches" loading="lazy"><figcaption>Nearest-vertex mosaic</figcaption></figure>
+    <figure><img src="img/fx-colorkey.jpg" alt="Spot with shadows and dark spots replaced by hot pink" loading="lazy"><figcaption>Black becomes color</figcaption></figure>
+    <figure><img src="img/fx-bary.jpg" alt="Spot with triangle edges, middles and corners in different colors" loading="lazy"><figcaption>Barycentric zones</figcaption></figure>
+    <figure><img src="img/fx-split.jpg" alt="Spot with pink light on one half and cyan light on the other" loading="lazy"><figcaption>Split lights</figcaption></figure>
+    <figure><img src="img/fx-toon.jpg" alt="Spot with flat toon shading bands and a rim light" loading="lazy"><figcaption>Toon shading</figcaption></figure>
+  </div>
+  <h3>On the teapot</h3>
+  <div class="grid g3">
+    <figure><img src="img/teapot-toon.jpg" alt="The Utah teapot with toon shading" loading="lazy"><figcaption>Toon</figcaption></figure>
+    <figure><img src="img/teapot-split.jpg" alt="The Utah teapot with split lights assigned by angle around the model" loading="lazy"><figcaption>Split lights, flag assigned by angle</figcaption></figure>
+    <figure><img src="img/teapot-nearest.jpg" alt="The Utah teapot as a nearest-vertex mosaic" loading="lazy"><figcaption>Nearest-vertex mosaic</figcaption></figure>
+  </div>
+</section>
+
+<section id="party">
+  <h2>Level 4 · The show</h2>
+  <p>The show is eight scenes of 16 beats each (8 seconds at 120 BPM), looping. Every scene reuses a Level 3 shader and rewrites its parameters from the beat.</p>
+  <div class="grid g4">
+    <figure><img src="img/scene-1.jpg" alt="Scene 1, Overture" loading="lazy"><figcaption>1 · Overture: three orbiting lights pulse on the kick while two textures crossfade.</figcaption></figure>
+    <figure><img src="img/scene-2.jpg" alt="Scene 2, Neon grid" loading="lazy"><figcaption>2 · Neon grid: wireframe thickens on every beat; the last bar reveals the surface.</figcaption></figure>
+    <figure><img src="img/scene-3.jpg" alt="Scene 3, Mosaic" loading="lazy"><figcaption>3 · Mosaic: new colors on every beat.</figcaption></figure>
+    <figure><img src="img/scene-4.jpg" alt="Scene 4, Prism zones" loading="lazy"><figcaption>4 · Prism zones: edge, middle and corner colors rotate.</figcaption></figure>
+    <figure><img src="img/scene-5.jpg" alt="Scene 5, Split-light duel" loading="lazy"><figcaption>5 · Split-light duel: two colored lights chase each other around the model and swap sides every bar.</figcaption></figure>
+    <figure><img src="img/scene-6.jpg" alt="Scene 6, Toon disco" loading="lazy"><figcaption>6 · Toon disco: bands change each bar and the ambient light strobes on the snare.</figcaption></figure>
+    <figure><img src="img/scene-7.jpg" alt="Scene 7, Void bloom" loading="lazy"><figcaption>7 · Void bloom: a sweeping spotlight in a dark room; everything it misses glows.</figcaption></figure>
+    <figure><img src="img/scene-8.jpg" alt="Scene 8, Finale" loading="lazy"><figcaption>8 · Finale: a different random effect with random parameters on every beat.</figcaption></figure>
+  </div>
+  <p>The music is generated live in the browser with the Web Audio API (no audio files): a kick, clap, hi-hat, bass line, arpeggio and pad over an A minor / F / C / G progression. Scenes add and remove layers, so the sound builds along with the visuals.</p>
+</section>
+
+<section id="implementation">
+  <h2>How it works</h2>
+  <p>This section connects the application to the concepts from the course.</p>
+
+  <h3>3D objects as vertices, edges and triangles</h3>
+  <p>Both models are triangle meshes read from OBJ files: Spot has 5,856 triangles and 3,225 vertices, and the teapot is larger. The starter's loader returns an indexed mesh in which neighboring triangles share vertices. The Level 3 effects need data that belongs to a <i>triangle</i> instead (which corner of its triangle a vertex is, and which three vertices form the triangle). So <code>uploadModel()</code> in <code>main.js</code> "unshares" the mesh: every triangle gets its own three vertices, and each vertex carries three extra attributes beside position, normal and texture coordinate:</p>
+  <ul>
+    <li><code>aBary</code>: (1,0,0), (0,1,0) or (0,0,1), identifying the corner;</li>
+    <li><code>aIds</code>: the original index numbers of the triangle's three corners (passed to the fragment shader as a <code>flat</code> varying, so it is not interpolated);</li>
+    <li><code>aGroup</code>: a 0/1 flag per vertex, computed on the CPU from the model's height, angle or vertex index.</li>
+  </ul>
+  <p>The cost is memory: Spot goes from 3,225 vertices to 17,568. That is a good trade for a model this size, and it is the same trade the course's per-triangle color examples make.</p>
+
+  <h3>The pinhole camera and the transformation pipeline</h3>
+  <p>The vertex shader multiplies each position by three matrices:</p>
+  <pre><code>gl_Position = uProjection * uView * uModel * vec4(aPosition, 1.0);</code></pre>
+  <ul>
+    <li><b>Model</b> (object → world): a rotation and scale. The show uses it to spin the model and make it pulse on the kick.</li>
+    <li><b>View</b> (world → camera): <code>lookAt</code> built from an orbit camera, so dragging changes two angles and a distance.</li>
+    <li><b>Projection</b> (camera → clip space): a perspective projection with a 45° field of view, which is the pinhole camera. After the vertex shader the GPU divides by <i>w</i>, so distant triangles come out smaller.</li>
+  </ul>
+  <p>Normals are transformed with the normal matrix (the inverse transpose of the model matrix), so they stay perpendicular to the surface when the model is scaled.</p>
+
+  <h3>Triangle drawing, barycentric coordinates and the fragment shader</h3>
+  <p>The rasterizer finds the pixels covered by each triangle and, for each one, a <i>fragment</i>. For every fragment it computes barycentric weights (λ0, λ1, λ2) that sum to 1 and uses them to interpolate everything the vertex shader outputs (normal, texture coordinate, world position). My <code>aBary</code> attribute exploits this: the three corners send (1,0,0), (0,1,0) and (0,0,1), so the interpolated value <i>is</i> the fragment's own weights, and the fragment shader can ask where in the triangle it is:</p>
+  <ul>
+    <li><b>Smallest weight</b> ≈ 0: near an edge. This gives the wireframe and the edge zone.</li>
+    <li><b>All weights</b> ≈ 1/3: the middle of the triangle (the center zone).</li>
+    <li><b>Largest weight</b>: the nearest vertex (the mosaic and the corner zone).</li>
+  </ul>
+  <p>The wireframe core, for example:</p>
+  <pre><code>vec3 w = fwidth(vBary);                              // change per pixel
+vec3 s = smoothstep(vec3(0.0), w * uWireWidth, vBary);
+float edge = 1.0 - min(s.x, min(s.y, s.z));          // 1 on an edge, 0 inside</code></pre>
+
+  <h3>Lighting and material: Blinn/Phong</h3>
+  <p>Light is computed for every fragment, not every vertex, so highlights are smooth. For each light the shader adds a diffuse and a specular term, and ambient light is added once:</p>
+  <div class="eq">color = k<sub>a</sub>·I<sub>a</sub>·base + Σ lights atten · I · ( k<sub>d</sub>·base·max(N·L, 0) + k<sub>s</sub>·S·max(N·H, 0)<sup>n</sup> )</div>
+  <p>where N is the surface normal, L points to the light, and H = normalize(L + V) is the half vector toward the viewer V. The <i>Phong</i> option replaces the half-vector term with (R·V), where R = reflect(−L, N); because the two models need different exponents for a similar highlight size, the shader uses n/4 for Phong. The light types differ only in L and the attenuation:</p>
+  <ul>
+    <li><b>Directional</b>: L is a constant direction (set by two angles), no attenuation.</li>
+    <li><b>Point</b>: L = (light − position)/distance, attenuation 1 / (1 + k·d²).</li>
+    <li><b>Spot</b>: a point light multiplied by <code>smoothstep</code> of the angle between the spot's axis and the direction to the fragment, which gives a cone with a soft edge.</li>
+  </ul>
+  <pre><code>vec3 H = normalize(L + V);                      // halfway between light and eye
+spec = pow(max(dot(N, H), 0.0), uShininess);     // Blinn</code></pre>
+  <p>The teapot has open edges, so the shader flips the normal when it faces away from the viewer (two-sided lighting).</p>
+
+  <h3>Texture mapping</h3>
+  <p>Each vertex has a (u, v) coordinate that is interpolated across the triangle, and the fragment shader looks up the texture with it. Textures use mipmaps and <code>REPEAT</code> wrapping, because the teapot's coordinates go past 1. Level 2 blends two textures with <code>mix(texA, texB, blend)</code>. Besides the images provided with the starter, there are five procedural textures drawn with the 2D canvas, and the user can upload their own.</p>
+
+  <h3>Swapping shaders</h3>
+  <p>Seven programs (one for Levels 1 and 2, six for Levels 3 and 4) are compiled and linked once during startup. They share a vertex shader, and <code>common.glsl</code> is pasted in front of each fragment shader, so the lighting code exists in one place. Each frame, <code>drawWith()</code> calls <code>gl.useProgram()</code> for the chosen effect, sets the common uniforms (matrices, textures, lights, material) and then that effect's own uniforms, which are described by a table in <code>config.js</code>. The same table generates the sliders in the interface, so adding an effect means writing one shader and one table entry.</p>
+
+  <h3>The Level 4 show</h3>
+  <p>A beat clock (<code>beat = seconds × BPM / 60</code>) drives everything. Every frame, <code>show.js</code> copies the base settings, then the current scene rewrites the copy: it moves lights, sets colors from <code>hsv(hue + beat × speed)</code>, picks the effect, and uses two envelopes that decay from 1 to 0 after each kick and snare (<code>exp(−6·phase)</code>) to pulse brightness and line width. The interface settings are never touched, so going back to Level 2 or 3 finds everything as it was left. Because the beat is computed from time, the visuals do not drift from the music: when the music starts, the audio engine tells the show when beat 0 will sound and the clock is aligned to that.</p>
+  <pre><code>// Scene 2, "Neon grid" (excerpt)
+st.fx.type = 'wire';
+p.color = hsv(c.hue + c.beat * 0.06, 0.9, 1);   // slow rainbow
+p.width = 1.0 + 2.4 * c.kick;                   // thick on the beat
+p.fill  = c.bar % 4 === 3 ? 0.85 : 0.12;        // reveal the surface on the last bar</code></pre>
+
+  <h3>Implementation notes</h3>
+  <ul>
+    <li><b>Constant-width lines.</b> Barycentric weights are measured relative to the triangle, so a naive wireframe would get thick on big triangles. Dividing by <code>fwidth()</code> fixes the width in pixels.</li>
+    <li><b>Per-vertex flags.</b> The split-light group is recomputed on the CPU and only that one buffer is replaced when the user changes the setting.</li>
+    <li><b>Browser audio.</b> Browsers block sound until the user clicks, so the music starts from a button (or <kbd>Space</kbd>). The scheduler looks about 0.2 s ahead so notes land on the beat.</li>
+    <li><b>Hosting.</b> Shaders and models are loaded with <code>fetch</code>, so the app needs to be served over HTTP (GitHub Pages works) and not opened as a file.</li>
+  </ul>
+</section>
+
+<section id="future">
+  <h2>Future work</h2>
+  <p>No project is ever done. Here is what I would do next:</p>
+  <ul>
+    <li><b>Audio-reactive visuals.</b> Right now the visuals follow a beat clock. Feeding a Web Audio <code>AnalyserNode</code> (or the microphone) into a uniform would let the show react to any music.</li>
+    <li><b>Shadows.</b> Render the model from the light's point of view into a depth texture so lit objects can cast shadows. It would make the spotlight scene much more convincing.</li>
+    <li><b>Post-processing bloom.</b> Draw the scene to a framebuffer texture, blur the bright parts and add them back, so the neon looks like it is really glowing.</li>
+    <li><b>Normal and environment maps</b> for the materials, and more models to drop into the show (the OBJ loader already accepts any triangulated file).</li>
+    <li><b>A show editor.</b> Scenes are code today. A small timeline editor would let a viewer arrange scenes, choose effects and set the BPM.</li>
+  </ul>
+</section>
+
+<section id="video">
+  <h2>Demo video</h2>
+  <!-- To finish: replace the box below with your recorded video, e.g.
+       <iframe width="100%" height="560" src="https://www.youtube.com/embed/VIDEO_ID" title="Graphics-BLINK demo" allowfullscreen></iframe> -->
+  <div class="video-slot">Demo video with voiceover goes here.</div>
+</section>
+
+<section id="credits">
+  <h2>Credits and AI disclosure</h2>
+  <ul>
+    <li><b>Spot</b> (<code>spot.obj</code> and its texture): Keenan Crane, public domain, from <a href="https://www.cs.cmu.edu/~kmcrane/Projects/ModelRepository/">Keenan's 3D Model Repository</a>.</li>
+    <li><b>Utah teapot</b> and <b>bricks texture</b>: University of Utah CS 4600 Project 4 materials (Cem Yuksel); the teapot is Martin Newell's 1975 model.</li>
+    <li><b>gl-matrix</b>: Brandon Jones and Colin MacKenzie IV, MIT license.</li>
+    <li>Music and all other textures are generated in code.</li>
+    <li><b>AI use.</b> The starter code was developed by the course instructor with Claude Code. I used Claude to help build this project: planning the architecture, writing and debugging the shaders and the JavaScript, and drafting this page. I ran and tested the application and reviewed the code and the explanations above.</li>
+  </ul>
+</section>
+</main>
+
+<footer>Graphics-BLINK · Jared Krekeler · University of Cincinnati · Computer Graphics I, Fall 2026</footer>
+</body>
+</html>
