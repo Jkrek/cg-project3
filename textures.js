@@ -80,9 +80,25 @@ function hsl(h, s, l) {
   return [Math.round(255 * f(0)), Math.round(255 * f(8)), Math.round(255 * f(4))];
 }
 
+
+function livery() {
+  // cream fabric with a red band and a blue band, for the airplane
+  const [c, g] = makeCanvas();
+  g.fillStyle = '#f1e6c8'; g.fillRect(0, 0, SIZE, SIZE);
+  for (let i = 0; i < 4000; i++) {           // fabric speckle
+    g.fillStyle = `rgba(120,95,50,${Math.random() * 0.08})`;
+    g.fillRect(Math.random() * SIZE, Math.random() * SIZE, 2, 2);
+  }
+  g.fillStyle = '#c4202d'; g.fillRect(SIZE * 0.30, 0, SIZE * 0.14, SIZE);
+  g.fillStyle = '#1d3f8f'; g.fillRect(SIZE * 0.60, 0, SIZE * 0.07, SIZE);
+  g.fillStyle = '#1d3f8f'; g.fillRect(0, SIZE * 0.52, SIZE, SIZE * 0.05);
+  return c;
+}
+
 /** name -> canvas, for the texture registry in main.js */
 export function makeProceduralTextures() {
   return {
+    livery:  { label: 'Cream, red and blue (airplane)', source: livery() },
     checker: { label: 'Neon checkerboard', source: checker() },
     stripes: { label: 'Rainbow stripes', source: stripes() },
     plasma:  { label: 'Plasma', source: plasma() },

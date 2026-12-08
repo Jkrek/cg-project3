@@ -8,8 +8,10 @@
 // (name, range, default, and the GLSL uniform it feeds). The UI is generated from it.
 
 export const MODELS = {
-  spot:   { obj: 'models/spot.obj',   defaultTexture: 'spot',   rotY: 3.4 },
-  teapot: { obj: 'models/teapot.obj', defaultTexture: 'bricks' },
+  // rotY turns the model so its front faces the default camera and lights.
+  // chrome is the starting value of the "Chrome reflection" material slider (0 = off, 1 = mirror).
+  airplane: { obj: 'models/airplane.obj',     label: 'WWI airplane',          defaultTexture: 'livery', rotY: 3.6, chrome: 0 },
+  fleur:    { obj: 'models/fleur-de-lis.obj', label: 'Chrome fleur-de-lis',   defaultTexture: 'plasma', rotY: 0.6, chrome: 1 },
 };
 
 const range = (key, label, min, max, step, value, uniform) => ({ type: 'range', key, label, min, max, step, value, uniform });
@@ -139,7 +141,7 @@ export function defaultState() {
       spot: { on: false, intensity: 2.2, color: [1, 1, 1], pos: [0, 2.6, 2.2], target: [0, 0, 0], angle: 22, soft: 0.12 },
       falloff: 0.12,
     },
-    material: { kd: 1.0, ks: 0.6, shininess: 48, specColor: [1, 1, 1], blinn: true },
+    material: { kd: 1.0, ks: 0.6, shininess: 48, specColor: [1, 1, 1], blinn: true, chrome: 0 },
     fx: { type: 'phong', params: defaultEffectParams() },
   };
 }

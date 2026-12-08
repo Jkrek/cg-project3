@@ -27,6 +27,10 @@ export function group(parent, title, open = false) {
   return body;
 }
 
+const liveSliders = [];
+/** Re-read every slider's value (used when something else changes a setting, like switching model). */
+export function refreshSliders() { liveSliders.forEach((sync) => sync()); }
+
 export function addSlider(parent, { label, min, max, step, get, set, unit = '' }) {
   const out = h('span', { class: 'value' });
   const input = h('input', { type: 'range', min, max, step });
@@ -34,6 +38,7 @@ export function addSlider(parent, { label, min, max, step, get, set, unit = '' }
   input.value = get();
   show();
   input.addEventListener('input', () => { set(parseFloat(input.value)); show(); });
+  liveSliders.push(() => { input.value = get(); show(); });   // so refreshSliders() can follow outside changes
   parent.append(h('label', { class: 'row' }, h('span', { class: 'name', text: label }), input, out));
 }
 

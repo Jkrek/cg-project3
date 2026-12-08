@@ -14,7 +14,7 @@ import { makeProceduralTextures } from './textures.js';
 import { Show, SCENES, BPM } from './show.js';
 import { Music } from './audio.js';
 import {
-  h, group, addSlider, addColor, addCheck, addSelect, addButton, addFile, addNote, addParam, refreshSelects,
+  h, group, addSlider, addColor, addCheck, addSelect, addButton, addFile, addNote, addParam, refreshSelects, refreshSliders,
 } from './ui.js';
 
 const { mat3, mat4, vec3 } = glMatrix;
@@ -35,7 +35,7 @@ let programs = {};                 // effect name -> compiled program
 let currentProgram = null;
 const uniformCache = new Map();    // program -> { uniformName: location }
 let model = null;                  // { vao, buffers, count, groupBuffer, cpu }
-let currentModelName = 'spot';
+let currentModelName = 'airplane';
 let latestLoadId = 0;
 
 const TEXTURES = {};               // name -> { label, source, glTexture }
@@ -68,15 +68,12 @@ async function main() {
   });
 
   // Step 2: textures (two images from files + procedural canvases).
-  const [spotImg, brickImg] = await Promise.all([loadImage('models/spot_texture.png'), loadImage('models/bricks.png')]);
-  registerTexture('spot', 'Spot (cow) texture', spotImg);
-  registerTexture('bricks', 'Bricks', brickImg);
   for (const [name, t] of Object.entries(makeProceduralTextures())) registerTexture(name, t.label, t.source);
 
   camera = new OrbitCamera(canvas);
   show = new Show(states[4]);
 
-  await loadModel('spot');
+  await loadModel('airplane');
   buildUI();
   attachCanvasEvents();
   attachKeys();
@@ -125,6 +122,8 @@ async function loadModel(name) {
   if (model) deleteModel(model);
   model = newModel;
   currentModelName = name;
+  for (const s of Object.values(states)) s.material.chrome = MODELS[name].chrome || 0;   // each model starts with its own look
+  refreshSliders();
   regroup();
   camera.reset();
   setStatus(`${(mesh.indices.length / 3).toLocaleString()} triangles · ${(mesh.positions.length / 3).toLocaleString()} vertices`);
@@ -212,7 +211,7 @@ function buildUI() {
   const modelBox = document.getElementById('model-controls');
   addSelect(modelBox, {
     label: 'Model',
-    options: [['spot', 'Spot the cow'], ['teapot', 'Utah teapot']],
+    options: Object.entries(MODELS).map(([k, m]) => [k, m.label]),
     get: () => currentModelName,
     set: (v) => loadModel(v).catch(showError),
   });
@@ -266,6 +265,7 @@ function buildLevel1(panel) {
     set: (v) => { st.material.blinn = v === 'blinn'; },
   });
   addSlider(m, { label: 'Shininess', min: 2, max: 200, step: 1, get: () => st.material.shininess, set: (v) => { st.material.shininess = v; } });
+  addSlider(m, { label: 'Chrome reflection', min: 0, max: 1, step: 0.01, get: () => st.material.chrome, set: (v) => { st.material.chrome = v; } });
   textureGroup(panel, st, { withB: false });
 }
 
@@ -282,7 +282,8 @@ function buildLevel2(panel) {
   addSlider(mat, { label: 'Diffuse (matte)', min: 0, max: 1.5, step: 0.01, get: () => st.material.kd, set: (v) => { st.material.kd = v; } });
   addSlider(mat, { label: 'Specular (shiny)', min: 0, max: 2, step: 0.01, get: () => st.material.ks, set: (v) => { st.material.ks = v; } });
   addSlider(mat, { label: 'Shininess', min: 2, max: 200, step: 1, get: () => st.material.shininess, set: (v) => { st.material.shininess = v; } });
-  addColor(mat, { label: 'Highlight color', get: () => st.material.specColor, set: (v) => { st.material.specColor = v; } });
+  addSlider(mat, { label: 'Chrome reflection', min: 0, max: 1, step: 0.01, get: () => st.material.chrome, set: (v) => { st.material.chrome = v; } });
+  addColor(mat, { label: 'Highlight / chrome tint', get: () => st.material.specColor, set: (v) => { st.material.specColor = v; } });
   addSelect(mat, {
     label: 'Specular model', options: [['blinn', 'Blinn (half vector)'], ['phong', 'Phong (reflection vector)']],
     get: () => (st.material.blinn ? 'blinn' : 'phong'), set: (v) => { st.material.blinn = v === 'blinn'; },
@@ -535,6 +536,7 @@ function drawWith(st, time) {
   set1f('uKs', m.ks);
   set1f('uShininess', m.shininess);
   set3f('uSpecColor', m.specColor);
+  set1f('uChrome', m.chrome);
   gl.uniform1i(uniformLocation('uBlinn'), m.blinn ? 1 : 0);
 
   // --- the active effect's own parameters ---

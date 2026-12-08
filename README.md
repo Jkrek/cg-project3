@@ -36,8 +36,8 @@ Camera: drag = orbit · Shift/right-drag = pan · wheel = zoom · `R` = reset.
 | `obj-loader.js`, `helpers.js`, `lib/` | Provided by the starter |
 
 ## Credits
-- **Spot** (`spot.obj`, `spot_texture.png`): Keenan Crane, public domain — [model repository](https://www.cs.cmu.edu/~kmcrane/Projects/ModelRepository/).
-- **Utah teapot** and **bricks.png**: University of Utah CS 4600 Project 4 materials (Cem Yuksel); teapot by Martin Newell, 1975.
+- **WWI airplane** (`airplane.obj`): by Kala1987, CC0, from [OpenGameArt](https://opengameart.org/content/ww1-wwi-airplane-model-obj); texture coordinates added by box projection.
+- **Fleur-de-lis** (`fleur-de-lis.obj`): made for this project (2D outline inflated with a distance field, meshed with marching cubes).
 - **gl-matrix**: Brandon Jones and Colin MacKenzie IV, MIT license.
 - Music and the extra textures are generated in code.
 - Starter code developed with Claude Code by the course instructor.

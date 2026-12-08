@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
   <title>Graphics-BLINK: documentation — Jared Krekeler</title>
   <meta name="description" content="Project 3 for Computer Graphics I: a WebGL2 festival of light, color and texture for a 3D model, with Blinn/Phong lighting, six custom fragment-shader effects and a music-driven light show.">
   <style>
@@ -74,19 +75,19 @@
 <section id="overview">
   <h2>Overview</h2>
   <p>Graphics-BLINK turns a 3D model into a stage. It is a WebGL2 application, written from the course starter code, where every pixel is colored by shader programs I wrote: realistic Blinn/Phong lighting, six unusual "weird" fragment shaders, and a timed, interactive light show set to music. The inspiration is the BLINK festival in Cincinnati, where buildings become canvases for light.</p>
-  <p>The application has four tabs, one per level of the assignment. Spot the cow and the Utah teapot are the two models.</p>
+  <p>The application has four tabs, one per level of the assignment. A World War I biplane and a chrome fleur-de-lis are the two models.</p>
   <div class="grid g4">
-    <figure><img src="img/scene-1.jpg" alt="Spot lit by three orbiting colored lights" loading="lazy"><figcaption>Overture</figcaption></figure>
-    <figure><img src="img/scene-2.jpg" alt="Spot drawn as a neon wireframe" loading="lazy"><figcaption>Neon grid</figcaption></figure>
-    <figure><img src="img/scene-5.jpg" alt="Spot lit by two colored lights on different halves" loading="lazy"><figcaption>Split-light duel</figcaption></figure>
-    <figure><img src="img/scene-7.jpg" alt="Spot glowing in a dark room under a sweeping spotlight" loading="lazy"><figcaption>Void bloom</figcaption></figure>
+    <figure><img src="img/scene-1.jpg" alt="The airplane lit by three orbiting colored lights" loading="lazy"><figcaption>Overture</figcaption></figure>
+    <figure><img src="img/scene-2.jpg" alt="The airplane drawn as a neon wireframe" loading="lazy"><figcaption>Neon grid</figcaption></figure>
+    <figure><img src="img/scene-5.jpg" alt="The airplane lit by two colored lights on different halves" loading="lazy"><figcaption>Split-light duel</figcaption></figure>
+    <figure><img src="img/scene-7.jpg" alt="The airplane glowing in a dark room under a sweeping spotlight" loading="lazy"><figcaption>Void bloom</figcaption></figure>
   </div>
 </section>
 
 <section id="design">
   <h2>Design</h2>
   <h3>The experience I wanted</h3>
-  <p>I wanted the model to feel like a performer. In the calm levels you can walk up to it and understand how light works: switch a light on, make the surface shinier, blend a texture. Then the experience gets stranger. The same shader that draws a lit cow can instead draw its triangles as glowing neon, turn its shadows into a color of your choice, or light each half of its body from a different side. Finally, everything goes on a beat: lights circle the model, colors change every beat, and the viewer steers one light with the mouse.</p>
+  <p>I wanted the model to feel like a performer. In the calm levels you can walk up to it and understand how light works: switch a light on, make the surface shinier, blend a texture. Then the experience gets stranger. The same shader that draws a lit airplane can instead draw its triangles as glowing neon, turn its shadows into a color of your choice, or light each half of its body from a different side. Finally, everything goes on a beat: lights circle the model, colors change every beat, and the viewer steers one light with the mouse.</p>
   <h3>Plan</h3>
   <ol>
     <li><b>Level 1:</b> a Blinn/Phong light and material model in the fragment shader (ambient, directional, point, spot).</li>
@@ -103,10 +104,11 @@
         <rect x="20" y="336" width="860" height="48" rx="6"/>
       </g>
       <text x="36" y="46" fill="#a0a0b6" font-size="14" font-family="system-ui">Header: title, name, how to use</text>
-      <!-- cow silhouette -->
+      <!-- airplane silhouette -->
       <g fill="#2a2a3a" stroke="#19e6ff" stroke-width="2">
-        <ellipse cx="300" cy="200" rx="95" ry="58"/><circle cx="215" cy="160" r="38"/>
-        <rect x="235" y="238" width="22" height="48"/><rect x="335" y="238" width="22" height="48"/>
+        <ellipse cx="320" cy="190" rx="110" ry="26"/>
+        <rect x="190" y="150" width="260" height="14" rx="4"/><rect x="190" y="212" width="260" height="14" rx="4"/>
+        <polygon points="420,190 470,160 470,190"/><circle cx="214" cy="190" r="10"/>
       </g>
       <!-- lights -->
       <g stroke-width="2">
@@ -144,26 +146,26 @@
 
 <section id="features">
   <h2>Features and controls</h2>
-  <p><b>Camera:</b> drag to orbit · <kbd>Shift</kbd>-drag or right-drag to pan · mouse wheel to zoom · <kbd>R</kbd> or <i>Reset view</i> to go back. The model menu switches between Spot and the teapot on every tab.</p>
+  <p><b>Camera:</b> drag to orbit · <kbd>Shift</kbd>-drag or right-drag to pan · mouse wheel to zoom · <kbd>R</kbd> or <i>Reset view</i> to go back. The model menu switches between the airplane and the chrome fleur-de-lis on every tab.</p>
 
   <h3>Level 1 · Light, texture and material</h3>
   <p>The fragment shader computes ambient, diffuse and specular light for each pixel from a directional light, up to three point lights and a spotlight. The tab lets you turn the sun, the warm point light and the spotlight on and off, make the point light circle the model, change the shininess, and choose between the Blinn and Phong specular models. The texture can be swapped for any built-in one, or for an image you upload.</p>
   <div class="grid g3">
-    <figure><img src="img/l1-dir.jpg" alt="Spot lit only by a directional light" loading="lazy"><figcaption>Directional light only</figcaption></figure>
-    <figure><img src="img/l1-point.jpg" alt="Spot lit only by a warm point light" loading="lazy"><figcaption>Point light only</figcaption></figure>
-    <figure><img src="img/l1-spot.jpg" alt="Spot lit only by a spotlight cone" loading="lazy"><figcaption>Spotlight only</figcaption></figure>
+    <figure><img src="img/l1-dir.jpg" alt="The airplane lit only by a directional light" loading="lazy"><figcaption>Directional light only</figcaption></figure>
+    <figure><img src="img/l1-point.jpg" alt="The airplane lit only by a warm point light" loading="lazy"><figcaption>Point light only</figcaption></figure>
+    <figure><img src="img/l1-spot.jpg" alt="The airplane lit only by a spotlight cone" loading="lazy"><figcaption>Spotlight only</figcaption></figure>
   </div>
   <div class="grid g2">
-    <figure><img src="img/l1-blinn.jpg" alt="Spot with a Blinn specular highlight" loading="lazy"><figcaption>Blinn highlight (half vector)</figcaption></figure>
-    <figure><img src="img/l1-phong.jpg" alt="Spot with a Phong specular highlight" loading="lazy"><figcaption>Phong highlight (reflection vector)</figcaption></figure>
+    <figure><img src="img/l1-blinn.jpg" alt="The airplane with a Blinn specular highlight" loading="lazy"><figcaption>Blinn highlight (half vector)</figcaption></figure>
+    <figure><img src="img/l1-phong.jpg" alt="The airplane with a Phong specular highlight" loading="lazy"><figcaption>Phong highlight (reflection vector)</figcaption></figure>
   </div>
   <figure><img src="img/ui-level1.jpg" alt="The Level 1 tab of the application" loading="lazy"><figcaption>The Level 1 tab.</figcaption></figure>
 
   <h3>Level 2 · Controls for light, material and texture</h3>
-  <p>Every value is a slider, color picker or checkbox: light colors, intensities and positions (x, y, z), the spotlight cone and its soft edge, distance falloff, how matte or shiny the material is, the highlight color, and the ambient light. Two textures (A and B) can be chosen from the model's own texture, bricks, or five procedural textures (checkerboard, stripes, plasma, polka dots, neon grid), blended with a slider, tinted, repeated, or replaced by an uploaded image.</p>
+  <p>Every value is a slider, color picker or checkbox: light colors, intensities and positions (x, y, z), the spotlight cone and its soft edge, distance falloff, how matte or shiny the material is, the highlight color, how chrome the surface is, and the ambient light. Two textures (A and B) can be chosen from the model's own texture, or five procedural textures (checkerboard, stripes, plasma, polka dots, neon grid), blended with a slider, tinted, repeated, or replaced by an uploaded image.</p>
   <div class="grid g2">
-    <figure><img src="img/ui-level2.jpg" alt="The Level 2 tab with every light enabled and two textures blended" loading="lazy"><figcaption>The Level 2 tab: all lights on, texture A (the cow) blended with texture B (rainbow stripes).</figcaption></figure>
-    <figure><img src="img/l2-blend.jpg" alt="Spot with its own texture blended with a rainbow stripe texture and colored lights" loading="lazy"><figcaption>Three colored point lights, a spotlight and a 35% texture blend.</figcaption></figure>
+    <figure><img src="img/ui-level2.jpg" alt="The Level 2 tab with every light enabled and two textures blended" loading="lazy"><figcaption>The Level 2 tab: all lights on, texture A (the airplane's cream, red and blue livery) blended with texture B (rainbow stripes).</figcaption></figure>
+    <figure><img src="img/l2-blend.jpg" alt="The airplane with its own texture blended with a rainbow stripe texture and colored lights" loading="lazy"><figcaption>Three colored point lights, a spotlight and a 35% texture blend.</figcaption></figure>
   </div>
 
   <h3>Level 3 · Make it interesting</h3>
@@ -190,19 +192,33 @@
     </tbody>
   </table>
   <div class="grid g3">
-    <figure><img src="img/fx-wire.jpg" alt="Spot as a neon cyan wireframe" loading="lazy"><figcaption>Neon wireframe</figcaption></figure>
-    <figure><img src="img/fx-nearest.jpg" alt="Spot as a mosaic of flat colored patches" loading="lazy"><figcaption>Nearest-vertex mosaic</figcaption></figure>
-    <figure><img src="img/fx-colorkey.jpg" alt="Spot with shadows and dark spots replaced by hot pink" loading="lazy"><figcaption>Black becomes color</figcaption></figure>
-    <figure><img src="img/fx-bary.jpg" alt="Spot with triangle edges, middles and corners in different colors" loading="lazy"><figcaption>Barycentric zones</figcaption></figure>
-    <figure><img src="img/fx-split.jpg" alt="Spot with pink light on one half and cyan light on the other" loading="lazy"><figcaption>Split lights</figcaption></figure>
-    <figure><img src="img/fx-toon.jpg" alt="Spot with flat toon shading bands and a rim light" loading="lazy"><figcaption>Toon shading</figcaption></figure>
+    <figure><img src="img/fx-wire.jpg" alt="The airplane as a neon cyan wireframe" loading="lazy"><figcaption>Neon wireframe</figcaption></figure>
+    <figure><img src="img/fx-nearest.jpg" alt="The airplane as a mosaic of flat colored patches" loading="lazy"><figcaption>Nearest-vertex mosaic</figcaption></figure>
+    <figure><img src="img/fx-colorkey.jpg" alt="The airplane with shadows and dark spots replaced by hot pink" loading="lazy"><figcaption>Black becomes color</figcaption></figure>
+    <figure><img src="img/fx-bary.jpg" alt="The airplane with triangle edges, middles and corners in different colors" loading="lazy"><figcaption>Barycentric zones</figcaption></figure>
+    <figure><img src="img/fx-split.jpg" alt="The airplane with pink light on one half and cyan light on the other" loading="lazy"><figcaption>Split lights</figcaption></figure>
+    <figure><img src="img/fx-toon.jpg" alt="The airplane with flat toon shading bands and a rim light" loading="lazy"><figcaption>Toon shading</figcaption></figure>
   </div>
-  <h3>On the teapot</h3>
+  <h3>On the chrome fleur-de-lis</h3>
+  <p>The second model shows the same effects on a very different mesh (50,072 triangles with smooth normals). For these shots I turned the chrome off so the colors show.</p>
+  <div class="grid g4">
+    <figure><img src="img/fleur-toon.jpg" alt="The fleur-de-lis with toon shading" loading="lazy"><figcaption>Toon</figcaption></figure>
+    <figure><img src="img/fleur-split.jpg" alt="The fleur-de-lis with split lights assigned by angle around the model" loading="lazy"><figcaption>Split lights, flag assigned by angle</figcaption></figure>
+    <figure><img src="img/fleur-nearest.jpg" alt="The fleur-de-lis as a nearest-vertex mosaic" loading="lazy"><figcaption>Nearest-vertex mosaic (tiny patches on a dense mesh)</figcaption></figure>
+    <figure><img src="img/fleur-wire.jpg" alt="The fleur-de-lis as a neon wireframe" loading="lazy"><figcaption>Neon wireframe</figcaption></figure>
+  </div>
+
+  <h3>Chrome material</h3>
+  <p>The <i>Chrome reflection</i> slider (Level 1 and Level 2) blends the normal lit surface with a mirror. A mirror shows its surroundings, so the shader reflects the view direction about the normal, <code>R = reflect(-V, N)</code>, and looks R up in a small made-up studio: a sky that fades from pale to deep blue above a sharp horizon, a dark floor, and three bright "softboxes". Fresnel (Schlick) keeps the metal bright at glancing angles, and the light highlights are added on top, so moving the lights still moves the highlights. The fleur-de-lis starts at 1.0 and the airplane at 0.</p>
   <div class="grid g3">
-    <figure><img src="img/teapot-toon.jpg" alt="The Utah teapot with toon shading" loading="lazy"><figcaption>Toon</figcaption></figure>
-    <figure><img src="img/teapot-split.jpg" alt="The Utah teapot with split lights assigned by angle around the model" loading="lazy"><figcaption>Split lights, flag assigned by angle</figcaption></figure>
-    <figure><img src="img/teapot-nearest.jpg" alt="The Utah teapot as a nearest-vertex mosaic" loading="lazy"><figcaption>Nearest-vertex mosaic</figcaption></figure>
+    <figure><img src="img/fleur-nochrome.jpg" alt="The fleur-de-lis with the chrome slider at zero, lit with the plasma texture" loading="lazy"><figcaption>Chrome 0: textured and lit</figcaption></figure>
+    <figure><img src="img/fleur-chrome.jpg" alt="The fleur-de-lis with the chrome slider at one" loading="lazy"><figcaption>Chrome 1: mirror of the studio</figcaption></figure>
+    <figure><img src="img/ui-chrome.jpg" alt="The Level 2 material panel with the chrome reflection slider" loading="lazy"><figcaption>The slider in the Level 2 material group</figcaption></figure>
   </div>
+  <pre><code>vec3 R = reflect(-V, N);                                  // mirror direction
+float fresnel = mix(0.85, 1.0, pow(1.0 - max(dot(N, V), 0.0), 5.0));
+vec3 mirror = environment(R) * uSpecColor * fresnel;
+color = mix(color, mirror + highlights, uChrome);        // 0 = normal, 1 = chrome</code></pre>
 </section>
 
 <section id="party">
@@ -226,13 +242,13 @@
   <p>This section connects the application to the concepts from the course.</p>
 
   <h3>3D objects as vertices, edges and triangles</h3>
-  <p>Both models are triangle meshes read from OBJ files: Spot has 5,856 triangles and 3,225 vertices, and the teapot is larger. The starter's loader returns an indexed mesh in which neighboring triangles share vertices. The Level 3 effects need data that belongs to a <i>triangle</i> instead (which corner of its triangle a vertex is, and which three vertices form the triangle). So <code>uploadModel()</code> in <code>main.js</code> "unshares" the mesh: every triangle gets its own three vertices, and each vertex carries three extra attributes beside position, normal and texture coordinate:</p>
+  <p>Both models are triangle meshes read from OBJ files: the airplane has 5,676 triangles and 10,750 vertices, and the fleur-de-lis has 50,072 triangles and 25,038 vertices. The starter's loader returns an indexed mesh in which neighboring triangles share vertices. The Level 3 effects need data that belongs to a <i>triangle</i> instead (which corner of its triangle a vertex is, and which three vertices form the triangle). So <code>uploadModel()</code> in <code>main.js</code> "unshares" the mesh: every triangle gets its own three vertices, and each vertex carries three extra attributes beside position, normal and texture coordinate:</p>
   <ul>
     <li><code>aBary</code>: (1,0,0), (0,1,0) or (0,0,1), identifying the corner;</li>
     <li><code>aIds</code>: the original index numbers of the triangle's three corners (passed to the fragment shader as a <code>flat</code> varying, so it is not interpolated);</li>
     <li><code>aGroup</code>: a 0/1 flag per vertex, computed on the CPU from the model's height, angle or vertex index.</li>
   </ul>
-  <p>The cost is memory: Spot goes from 3,225 vertices to 17,568. That is a good trade for a model this size, and it is the same trade the course's per-triangle color examples make.</p>
+  <p>The cost is memory: the airplane goes from 10,750 vertices to 17,028, and the fleur-de-lis from 25,038 to 150,216. That is a good trade for a model this size, and it is the same trade the course's per-triangle color examples make.</p>
 
   <h3>The pinhole camera and the transformation pipeline</h3>
   <p>The vertex shader multiplies each position by three matrices:</p>
@@ -263,59 +279,8 @@ float edge = 1.0 - min(s.x, min(s.y, s.z));          // 1 on an edge, 0 inside</
   <ul>
     <li><b>Directional</b>: L is a constant direction (set by two angles), no attenuation.</li>
     <li><b>Point</b>: L = (light − position)/distance, attenuation 1 / (1 + k·d²).</li>
-    <li><b>Spot</b>: a point light multiplied by <code>smoothstep</code> of the angle between the spot's axis and the direction to the fragment, which gives a cone with a soft edge.</li>
-  </ul>
-  <pre><code>vec3 H = normalize(L + V);                      // halfway between light and eye
-spec = pow(max(dot(N, H), 0.0), uShininess);     // Blinn</code></pre>
-  <p>The teapot has open edges, so the shader flips the normal when it faces away from the viewer (two-sided lighting).</p>
-
-  <h3>Texture mapping</h3>
-  <p>Each vertex has a (u, v) coordinate that is interpolated across the triangle, and the fragment shader looks up the texture with it. Textures use mipmaps and <code>REPEAT</code> wrapping, because the teapot's coordinates go past 1. Level 2 blends two textures with <code>mix(texA, texB, blend)</code>. Besides the images provided with the starter, there are five procedural textures drawn with the 2D canvas, and the user can upload their own.</p>
-
-  <h3>Swapping shaders</h3>
-  <p>Seven programs (one for Levels 1 and 2, six for Levels 3 and 4) are compiled and linked once during startup. They share a vertex shader, and <code>common.glsl</code> is pasted in front of each fragment shader, so the lighting code exists in one place. Each frame, <code>drawWith()</code> calls <code>gl.useProgram()</code> for the chosen effect, sets the common uniforms (matrices, textures, lights, material) and then that effect's own uniforms, which are described by a table in <code>config.js</code>. The same table generates the sliders in the interface, so adding an effect means writing one shader and one table entry.</p>
-
-  <h3>The Level 4 show</h3>
-  <p>A beat clock (<code>beat = seconds × BPM / 60</code>) drives everything. Every frame, <code>show.js</code> copies the base settings, then the current scene rewrites the copy: it moves lights, sets colors from <code>hsv(hue + beat × speed)</code>, picks the effect, and uses two envelopes that decay from 1 to 0 after each kick and snare (<code>exp(−6·phase)</code>) to pulse brightness and line width. The interface settings are never touched, so going back to Level 2 or 3 finds everything as it was left. Because the beat is computed from time, the visuals do not drift from the music: when the music starts, the audio engine tells the show when beat 0 will sound and the clock is aligned to that.</p>
-  <pre><code>// Scene 2, "Neon grid" (excerpt)
-st.fx.type = 'wire';
-p.color = hsv(c.hue + c.beat * 0.06, 0.9, 1);   // slow rainbow
-p.width = 1.0 + 2.4 * c.kick;                   // thick on the beat
-p.fill  = c.bar % 4 === 3 ? 0.85 : 0.12;        // reveal the surface on the last bar</code></pre>
-
-  <h3>Implementation notes</h3>
-  <ul>
-    <li><b>Constant-width lines.</b> Barycentric weights are measured relative to the triangle, so a naive wireframe would get thick on big triangles. Dividing by <code>fwidth()</code> fixes the width in pixels.</li>
-    <li><b>Per-vertex flags.</b> The split-light group is recomputed on the CPU and only that one buffer is replaced when the user changes the setting.</li>
-    <li><b>Browser audio.</b> Browsers block sound until the user clicks, so the music starts from a button (or <kbd>Space</kbd>). The scheduler looks about 0.2 s ahead so notes land on the beat.</li>
-    <li><b>Hosting.</b> Shaders and models are loaded with <code>fetch</code>, so the app needs to be served over HTTP (GitHub Pages works) and not opened as a file.</li>
-  </ul>
-</section>
-
-<section id="future">
-  <h2>Future work</h2>
-  <p>No project is ever done. Here is what I would do next:</p>
-  <ul>
-    <li><b>Audio-reactive visuals.</b> Right now the visuals follow a beat clock. Feeding a Web Audio <code>AnalyserNode</code> (or the microphone) into a uniform would let the show react to any music.</li>
-    <li><b>Shadows.</b> Render the model from the light's point of view into a depth texture so lit objects can cast shadows. It would make the spotlight scene much more convincing.</li>
-    <li><b>Post-processing bloom.</b> Draw the scene to a framebuffer texture, blur the bright parts and add them back, so the neon looks like it is really glowing.</li>
-    <li><b>Normal and environment maps</b> for the materials, and more models to drop into the show (the OBJ loader already accepts any triangulated file).</li>
-    <li><b>A show editor.</b> Scenes are code today. A small timeline editor would let a viewer arrange scenes, choose effects and set the BPM.</li>
-  </ul>
-</section>
-
-<section id="video">
-  <h2>Demo video</h2>
-  <!-- To finish: replace the box below with your recorded video, e.g.
-       <iframe width="100%" height="560" src="https://www.youtube.com/embed/VIDEO_ID" title="Graphics-BLINK demo" allowfullscreen></iframe> -->
-  <div class="video-slot">Demo video with voiceover goes here.</div>
-</section>
-
-<section id="credits">
-  <h2>Credits and AI disclosure</h2>
-  <ul>
-    <li><b>Spot</b> (<code>spot.obj</code> and its texture): Keenan Crane, public domain, from <a href="https://www.cs.cmu.edu/~kmcrane/Projects/ModelRepository/">Keenan's 3D Model Repository</a>.</li>
-    <li><b>Utah teapot</b> and <b>bricks texture</b>: University of Utah CS 4600 Project 4 materials (Cem Yuksel); the teapot is Martin Newell's 1975 model.</li>
+    <li><b>WWI airplane</b>: by Kala1987, CC0 (public domain), from <a href="https://opengameart.org/content/ww1-wwi-airplane-model-obj">OpenGameArt</a>. I triangulated it and added texture coordinates; the livery texture is drawn in code.</li>
+    <li><b>Fleur-de-lis</b>: made for this project. A 2D outline built from tapered Bézier strokes is inflated with a distance field into a rounded solid, then meshed with marching cubes (Python script, not included in the app).</li>
     <li><b>gl-matrix</b>: Brandon Jones and Colin MacKenzie IV, MIT license.</li>
     <li>Music and all other textures are generated in code.</li>
     <li><b>AI use.</b> The starter code was developed by the course instructor with Claude Code. I used Claude to help build this project: planning the architecture, writing and debugging the shaders and the JavaScript, and drafting this page. I ran and tested the application and reviewed the code and the explanations above.</li>

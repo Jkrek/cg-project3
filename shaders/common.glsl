@@ -41,7 +41,8 @@ uniform float uKd;          // diffuse strength
 uniform float uKs;          // specular strength
 uniform float uShininess;   // specular exponent
 uniform vec3  uSpecColor;
-uniform bool  uBlinn;       // true = Blinn (half vector), false = Phong (reflection vector)
+uniform bool  uBlinn;
+uniform float uChrome;      // 0 = normal surface, 1 = chrome (mirror of a studio environment)       // true = Blinn (half vector), false = Phong (reflection vector)
 
 // ------------------------------------------------------------------
 // small helpers
@@ -95,9 +96,22 @@ vec3 lightContribution(vec3 N, vec3 V, vec3 L, vec3 lightColor, vec3 base) {
   return diffuse + specular;
 }
 
-// All the Level 1/2 lights added together: ambient + directional + 3 point + 1 spot.
-vec3 shadeAll(vec3 base, vec3 N, vec3 P) {
-  vec3 V = normalize(uCameraPos - P);
+// A made-up studio environment, looked up with the reflection direction R:
+// pale sky above a sharp horizon, a dark floor, and a few bright "softboxes".
+// Chrome is just a mirror, so what you see in it is this function evaluated at R.
+vec3 environment(vec3 R) {
+  float y = R.y;
+  vec3 sky    = mix(vec3(0.80, 0.90, 1.00), vec3(0.10, 0.30, 0.75), smoothstep(0.0, 0.9, y));
+  vec3 ground = mix(vec3(0.88, 0.88, 0.92), vec3(0.05, 0.05, 0.07), smoothstep(0.0, -0.55, y));
+  vec3 env = mix(ground, sky, smoothstep(-0.03, 0.03, y));         // sharp horizon line
+  env += vec3(1.8) * smoothstep(0.90, 0.94, dot(R, normalize(vec3( 0.5, 0.8, 0.3))));   // big top softbox
+  env += vec3(1.6, 1.2, 0.8) * smoothstep(0.93, 0.96, dot(R, normalize(vec3(-0.8, 0.25, 0.5))));  // warm side box
+  env += vec3(1.0, 1.4, 1.8) * smoothstep(0.95, 0.975, dot(R, normalize(vec3(0.7, 0.2, -0.6)))); // cool rim box
+  return env;
+}
+
+// ambient + directional + 3 point + 1 spot, for a given base color.
+vec3 sumLights(vec3 base, vec3 N, vec3 V, vec3 P) {
   vec3 color = uAmbient * base;                         // ambient term
 
   color += lightContribution(N, V, normalize(uDirDir), uDirColor, base);
@@ -116,5 +130,20 @@ vec3 shadeAll(vec3 base, vec3 N, vec3 P) {
   float attenSpot = 1.0 / (1.0 + uFalloff * dSpot * dSpot);
   color += cone * attenSpot * lightContribution(N, V, Ls, uSpotColor, base);
 
+  return color;
+}
+
+// All the Level 1/2 lights added together, plus the chrome look when uChrome > 0.
+vec3 shadeAll(vec3 base, vec3 N, vec3 P) {
+  vec3 V = normalize(uCameraPos - P);
+  vec3 color = sumLights(base, N, V, P);
+
+  if (uChrome > 0.0) {
+    vec3 R = reflect(-V, N);                                         // mirror direction
+    float fresnel = mix(0.85, 1.0, pow(1.0 - max(dot(N, V), 0.0), 5.0));   // Schlick: metals stay bright
+    vec3 mirror = environment(R) * uSpecColor * fresnel;
+    vec3 highlights = sumLights(vec3(0.0), N, V, P);                 // base = 0 keeps only the specular spots
+    color = mix(color, mirror + highlights, uChrome);
+  }
   return color;
 }
